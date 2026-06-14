@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 恋爱日记</title>
+<style>
+  :root {
+    --bg: #fdf2f4;
+    --card: #fff;
+    --primary: #e8587a;
+    --primary-light: #fde4e9;
+    --text: #4a3040;
+    --text-light: #8a6e7a;
+    --border: #f0d4dc;
+    --shadow: 0 2px 16px rgba(180, 100, 120, 0.10);
+    --radius: 16px;
+    --accent1: #f9a8c8;
+    --accent2: #f7c5d0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ---------- 背景装饰 ---------- */
+  .bg-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bg-hearts span {
+    position: absolute;
+    font-size: 24px;
+    animation: floatUp 18s linear infinite;
+    opacity: 0.18;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(105vh) rotate(0deg) scale(0.6); opacity: 0.25; }
+    50%  { opacity: 0.10; }
+    100% { transform: translateY(-10vh) rotate(360deg) scale(1.1); opacity: 0.25; }
+  }
+  .bg-hearts span:nth-child(1)  { left: 5%;  animation-duration: 16s; animation-delay: 0s; }
+  .bg-hearts span:nth-child(2)  { left: 15%; animation-duration: 20s; animation-delay: 3s; }
+  .bg-hearts span:nth-child(3)  { left: 25%; animation-duration: 14s; animation-delay: 6s; }
+  .bg-hearts span:nth-child(4)  { left: 35%; animation-duration: 19s; animation-delay: 2s; }
+  .bg-hearts span:nth-child(5)  { left: 45%; animation-duration: 15s; animation-delay: 7s; }
+  .bg-hearts span:nth-child(6)  { left: 55%; animation-duration: 22s; animation-delay: 1s; }
+  .bg-hearts span:nth-child(7)  { left: 65%; animation-duration: 17s; animation-delay: 5s; }
+  .bg-hearts span:nth-child(8)  { left: 75%; animation-duration: 21s; animation-delay: 4s; }
+  .bg-hearts span:nth-child(9)  { left: 85%; animation-duration: 13s; animation-delay: 8s; }
+  .bg-hearts span:nth-child(10) { left: 92%; animation-duration: 18s; animation-delay: 2s; }
+
+  /* ---------- 主布局 ---------- */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* ---------- 头部 ---------- */
+  .app-header {
+    text-align: center;
+    padding: 32px 16px 10px;
+  }
+  .app-header .logo {
+    font-size: 48px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.08); }
+  }
+  .app-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #e8587a, #d4456a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-top: 4px;
+  }
+  .app-header .subtitle {
+    color: var(--text-light);
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  /* ---------- 统计栏 ---------- */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 10px 0 18px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    min-width: 72px;
+  }
+  .stat-item .num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .stat-item .label {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+
+  /* ---------- 新建按钮 ---------- */
+  .btn-new {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #e8587a, #d4456a);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 18px rgba(232, 88, 122, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-bottom: 24px;
+  }
+  .btn-new:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(232, 88, 122, 0.45);
+  }
+  .btn-new:active { transform: scale(0.98); }
+
+  /* ---------- 日记表单弹窗 ---------- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(60, 20, 30, 0.55);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 40px rgba(100, 40, 60, 0.25);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal h2 {
+    font-size: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--primary);
+  }
+  .modal label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 4px;
+    margin-top: 14px;
+    letter-spacing: 1px;
+  }
+  .modal label:first-of-type { margin-top: 0; }
+  .modal input,
+  .modal textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fefafb;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  .modal input:focus,
+  .modal textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .modal textarea { min-height: 90px; }
+
+  .modal .img-preview-wrap {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal .img-preview-wrap img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+  }
+  .modal .img-preview-wrap .img-item {
+    position: relative;
+    display: inline-block;
+  }
+  .modal .img-preview-wrap .img-item .del-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    width: 22px; height: 22px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .file-hint { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+  .modal .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn-save, .btn-cancel {
+    flex: 1;
+    padding: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: transform 0.12s;
+  }
+  .btn-save {
+    background: linear-gradient(135deg, #e8587a, #d4456a);
+    color: #fff;
+  }
+  .btn-cancel {
+    background: #f5e8ec;
+    color: var(--text-light);
+  }
+  .btn-save:active, .btn-cancel:active { transform: scale(0.97); }
+
+  /* ---------- 时间线 ---------- */
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent1), var(--primary), var(--accent2));
+    border-radius: 1px;
+  }
+
+  .entry-card {
+    position: relative;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 18px 18px 48px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: fadeIn 0.35s ease both;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .entry-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(180, 100, 120, 0.16);
+  }
+
+  .entry-card .dot {
+    position: absolute;
+    left: 11px;
+    top: 22px;
+    width: 18px; height: 18px;
+    background: var(--primary);
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 3px var(--primary-light);
+  }
+
+  .entry-card .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+  .entry-card .meta .icon { font-size: 15px; }
+  .entry-card .text {
+    font-size: 15px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 10px;
+    line-height: 1.7;
+  }
+  .entry-card .photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .entry-card .photos img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .entry-card .photos img:hover {
+    transform: scale(1.05);
+    border-color: var(--primary);
+  }
+  .entry-card .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .entry-card .actions button {
+    background: none;
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-light);
+    padding: 2px 4px;
+    transition: color 0.15s;
+  }
+  .entry-card .actions button:hover { color: var(--primary); }
+  .entry-card .actions button.del:hover { color: #d43; }
+
+  /* ---------- 图片灯箱 ---------- */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: 92vh;
+    border-radius: 10px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    animation: zoomIn 0.2s ease;
+  }
+  @keyframes zoomIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .lightbox .close-lightbox {
+    position: absolute;
+    top: 16px; right: 24px;
+    font-size: 36px;
+    color: #fff;
+    cursor: pointer;
+    z-index: 201;
+  }
+
+  /* ---------- 空状态 ---------- */
+  .empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--text-light);
+  }
+  .empty-state .emoji { font-size: 56px; }
+  .empty-state p { margin-top: 10px; font-size: 15px; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4a3040;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 300;
+    animation: toastIn 0.3s ease, toastOut 0.3s 1.7s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes toastIn  { from { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+  @keyframes toastOut { to   { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 500px) {
+    .container { padding: 10px 10px 50px; }
+    .entry-card { padding: 14px 14px 14px 42px; }
+    .entry-card .photos img { width: 76px; height: 76px; }
+    .modal { padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-hearts">
+  <span>💕</span><span>💗</span><span>💖</span><span>💘</span><span>💝</span>
+  <span>🌸</span><span>✨</span><span>💕</span><span>💗</span><span>🌷</span>
+</div>
+
+<div class="container">
+
+  <!-- 头部 -->
+  <div class="app-header">
+    <div class="logo">💕</div>
+    <h1>恋爱日记</h1>
+    <p class="subtitle">记录属于我们的每一刻</p>
+  </div>
+
+  <!-- 统计 -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="num" id="statCount">0</div>
+      <div class="label">📝 记录</div>
+    </div>
+    <div class="stat-item">
+      <div class="num" id="statPhotos">0</div>
+      <div class="label">📷 照片</div>
+    </div>
+    <div class="stat-item">
+      <div class="num" id="statDays">0</div>
+      <div class="label">💞 恋爱天数</div>
+    </div>
+  </div>
+
+  <!-- 新建按钮 -->
+  <button class="btn-new" id="btnNew">✏️ 记录今天的甜蜜</button>
+
+  <!-- 日记列表 -->
+  <div class="timeline" id="timeline">
+    <div class="empty-state" id="emptyState">
+      <div class="emoji">📖</div>
+      <p>还没有记录哦～<br>点击上方按钮开始记录你们的甜蜜时刻吧</p>
+    </div>
+  </div>
+</div>
+
+<!-- 表单弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalForm">
+    <h2 id="modalTitle">✏️ 记录甜蜜时刻</h2>
+    <label for="entryDate">📅 日期</label>
+    <input type="date" id="entryDate">
+
+    <label for="entryLocation">📍 地点</label>
+    <input type="text" id="entryLocation" placeholder="例如：西湖边、星巴克、电影院...">
+
+    <label for="entryText">💬 想说的话</label>
+    <textarea id="entryText" placeholder="记录今天的心情、发生的事情..."></textarea>
+
+    <label>📷 照片</label>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="file-hint">可多选，支持 jpg / png / webp</div>
+    <div class="img-preview-wrap" id="imgPreview"></div>
+
+    <div class="btn-row">
+      <button class="btn-cancel" id="btnCancel">取消</button>
+      <button class="btn-save" id="btnSave">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox">
+  <span class="close-lightbox">&times;</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" style="display:none;"></div>
+
+<script>
+(function() {
+  // ==================== 数据库 ====================
+  const DB_NAME = 'LoveDiaryDB';
+  const DB_VER  = 1;
+  const STORE   = 'entries';
+  let db = null;
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  function addEntry(entry) {
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction(STORE, 'readwrite');
+      const req = tx.objectStore(STORE).add(entry);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  function updateEntry(id, entry) {
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction(STORE, 'readwrite');
+      const req = tx.objectStore(STORE).put({ ...entry, id });
+      req.onsuccess = () => resolve();
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  function deleteEntry(id) {
+    return new Promise((resolve, reject) => {
+      const tx  = db.transaction(STORE, 'readwrite');
+      const req = tx.objectStore(STORE).delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  function getAllEntries() {
+    return new Promise((resolve, reject) => {
+      const tx   = db.transaction(STORE, 'readonly');
+      const req  = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  // ==================== 全局状态 ====================
+  let editingId     = null;   // null=新建, number=编辑
+  let previewFiles  = [];     // 当前表单中暂存的图片 base64
+  let anniversary   = null;   // 恋爱纪念日
+
+  // ==================== DOM 引用 ====================
+  const $timeline    = document.getElementById('timeline');
+  const $emptyState  = document.getElementById('emptyState');
+  const $modalOverlay = document.getElementById('modalOverlay');
+  const $modalTitle  = document.getElementById('modalTitle');
+  const $entryDate   = document.getElementById('entryDate');
+  const $entryLoc    = document.getElementById('entryLocation');
+  const $entryText   = document.getElementById('entryText');
+  const $fileInput   = document.getElementById('fileInput');
+  const $imgPreview  = document.getElementById('imgPreview');
+  const $btnNew      = document.getElementById('btnNew');
+  const $btnCancel   = document.getElementById('btnCancel');
+  const $btnSave     = document.getElementById('btnSave');
+  const $lightbox    = document.getElementById('lightbox');
+  const $lightboxImg = document.getElementById('lightboxImg');
+  const $toast       = document.getElementById('toast');
+
+  // ==================== 工具函数 ====================
+  function showToast(msg) {
+    $toast.textContent = msg;
+    $toast.style.display = 'block';
+    $toast.style.animation = 'none';
+    void $toast.offsetWidth;
+    $toast.style.animation = 'toastIn 0.3s ease, toastOut 0.3s 1.7s ease forwards';
+    setTimeout(() => { $toast.style.display = 'none'; }, 2000);
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    const week = ['日','一','二','三','四','五','六'];
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 周${week[d.getDay()]}`;
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  // 文件 → base64
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload  = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ==================== 统计栏 ====================
+  async function updateStats(entries) {
+    document.getElementById('statCount').textContent = entries.length;
+    const photoCount = entries.reduce((sum, e) => sum + (e.photos ? e.photos.length : 0), 0);
+    document.getElementById('statPhotos').textContent = photoCount;
+
+    // 恋爱天数
+    const anniv = localStorage.getItem('loveAnniversary');
+    if (anniv) {
+      anniversary = anniv;
+      const days = Math.floor((Date.now() - new Date(anniv).getTime()) / 86400000);
+      document.getElementById('statDays').textContent = days;
+    } else if (entries.length > 0) {
+      // 自动取最早的记录日期
+      const dates = entries.map(e => e.date).filter(Boolean).sort();
+      if (dates.length > 0) {
+        anniversary = dates[0];
+        localStorage.setItem('loveAnniversary', anniversary);
+        const days = Math.floor((Date.now() - new Date(anniversary).getTime()) / 86400000);
+        document.getElementById('statDays').textContent = days;
+      }
+    }
+  }
+
+  // 点击天数设置纪念日
+  document.getElementById('statDays').parentElement.addEventListener('click', () => {
+    const d = prompt('设置恋爱纪念日（YYYY-MM-DD）：', anniversary || todayStr());
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      anniversary = d;
+      localStorage.setItem('loveAnniversary', d);
+      const days = Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
+      document.getElementById('statDays').textContent = days;
+      showToast('💕 纪念日已更新');
+    }
+  });
+
+  // ==================== 渲染列表 ====================
+  async function renderTimeline() {
+    const entries = await getAllEntries();
+    entries.sort((a, b) => {
+      if (a.date && b.date) return b.date.localeCompare(a.date);
+      return b.id - a.id;
+    });
+
+    // 清除旧卡片
+    const oldCards = $timeline.querySelectorAll('.entry-card');
+    oldCards.forEach(c => c.remove());
+    $emptyState.style.display = entries.length === 0 ? 'block' : 'none';
+
+    entries.forEach((entry, idx) => {
+      const card = document.createElement('div');
+      card.className = 'entry-card';
+      card.style.animationDelay = `${idx * 0.04}s`;
+
+      let photosHTML = '';
+      if (entry.photos && entry.photos.length > 0) {
+        photosHTML = '<div class="photos">' +
+          entry.photos.map((p, i) =>
+            `<img src="${p}" alt="照片${i+1}" onclick="event.stopPropagation(); openLightbox('${p}')" loading="lazy">`
+          ).join('') +
+          '</div>';
+      }
+
+      const locHTML = entry.location
+        ? `<span><span class="icon">📍</span> ${escapeHTML(entry.location)}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="dot"></div>
+        <div class="meta">
+          <span><span class="icon">📅</span> ${formatDate(entry.date)}</span>
+          ${locHTML}
+        </div>
+        <div class="text">${escapeHTML(entry.text || '')}</div>
+        ${photosHTML}
+        <div class="actions">
+          <button class="edit-btn">✏️ 编辑</button>
+          <button class="del-btn del">🗑 删除</button>
+        </div>
+      `;
+
+      // 按钮事件
+      card.querySelector('.edit-btn').addEventListener('click', () => openEditor(entry));
+      card.querySelector('.del-btn').addEventListener('click', () => deleteEntryConfirm(entry.id));
+
+      $timeline.appendChild(card);
+    });
+
+    updateStats(entries);
+  }
+
+  function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ==================== 表单 ====================
+  function resetForm() {
+    editingId = null;
+    previewFiles = [];
+    $modalTitle.textContent = '✏️ 记录甜蜜时刻';
+    $entryDate.value = todayStr();
+    $entryLoc.value = '';
+    $entryText.value = '';
+    $fileInput.value = '';
+    $imgPreview.innerHTML = '';
+  }
+
+  function openEditor(entry) {
+    editingId = entry.id;
+    previewFiles = entry.photos ? [...entry.photos] : [];
+    $modalTitle.textContent = '✏️ 编辑记录';
+    $entryDate.value = entry.date || todayStr();
+    $entryLoc.value = entry.location || '';
+    $entryText.value = entry.text || '';
+    $fileInput.value = '';
+    renderPreviews();
+    $modalOverlay.classList.add('show');
+  }
+
+  function renderPreviews() {
+    $imgPreview.innerHTML = previewFiles.map((src, i) => `
+      <div class="img-item">
+        <img src="${src}" alt="">
+        <span class="del-badge" data-idx="${i}">&times;</span>
+      </div>
+    `).join('');
+
+    $imgPreview.querySelectorAll('.del-badge').forEach(badge => {
+      badge.addEventListener('click', () => {
+        const idx = parseInt(badge.dataset.idx);
+        previewFiles.splice(idx, 1);
+        renderPreviews();
+      });
+    });
+  }
+
+  $btnNew.addEventListener('click', () => {
+    resetForm();
+    $modalOverlay.classList.add('show');
+  });
+
+  $btnCancel.addEventListener('click', () => {
+    $modalOverlay.classList.remove('show');
+    resetForm();
+  });
+
+  $modalOverlay.addEventListener('click', (e) => {
+    if (e.target === $modalOverlay) {
+      $modalOverlay.classList.remove('show');
+      resetForm();
+    }
+  });
+
+  // 文件选择 → 预览
+  $fileInput.addEventListener('change', async () => {
+    const files = Array.from($fileInput.files);
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      const b64 = await fileToBase64(file);
+      previewFiles.push(b64);
+    }
+    renderPreviews();
+    $fileInput.value = '';
+  });
+
+  // 保存
+  $btnSave.addEventListener('click', async () => {
+    const entry = {
+      date:     $entryDate.value,
+      location: $entryLoc.value.trim(),
+      text:     $entryText.value.trim(),
+      photos:   [...previewFiles],
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (!entry.text && entry.photos.length === 0) {
+      showToast('⚠️ 至少写点什么或上传一张照片吧');
+      return;
+    }
+
+    if (editingId !== null) {
+      await updateEntry(editingId, entry);
+      showToast('✅ 已更新');
+    } else {
+      entry.createdAt = new Date().toISOString();
+      await addEntry(entry);
+      showToast('💕 甜蜜记录已保存');
+    }
+
+    $modalOverlay.classList.remove('show');
+    resetForm();
+    await renderTimeline();
+  });
+
+  // ==================== 删除 ====================
+  async function deleteEntryConfirm(id) {
+    if (confirm('确定要删除这条记录吗？')) {
+      await deleteEntry(id);
+      showToast('🗑 已删除');
+      await renderTimeline();
+    }
+  }
+
+  // ==================== 灯箱 ====================
+  window.openLightbox = function(src) {
+    $lightboxImg.src = src;
+    $lightbox.classList.add('show');
+  };
+  $lightbox.addEventListener('click', () => $lightbox.classList.remove('show'));
+  document.querySelector('.close-lightbox').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $lightbox.classList.remove('show');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $lightbox.classList.remove('show');
+  });
+
+  // ==================== 拖拽上传 ====================
+  $modalOverlay.addEventListener('dragover', (e) => { e.preventDefault(); });
+  $modalOverlay.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files);
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      const b64 = await fileToBase64(file);
+      previewFiles.push(b64);
+    }
+    renderPreviews();
+  });
+
+  // ==================== 键盘快捷键 ====================
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        resetForm();
+        $modalOverlay.classList.add('show');
+      }
+    }
+  });
+
+  // ==================== 启动 ====================
+  async function init() {
+    await openDB();
+    await renderTimeline();
+
+    // 如果没有纪念日设定，尝试自动设定
+    if (!localStorage.getItem('loveAnniversary')) {
+      const entries = await getAllEntries();
+      const dates = entries.map(e => e.date).filter(Boolean).sort();
+      if (dates.length > 0) {
+        anniversary = dates[0];
+        localStorage.setItem('loveAnniversary', anniversary);
+        updateStats(entries);
+      }
+    }
+  }
+
+  init().catch(err => {
+    console.error('初始化失败:', err);
+    showToast('⚠️ 初始化失败，请刷新页面');
+  });
+})();
+</script>
+</body>
+</html>
